@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: product
+  r2dbc:
+    url: r2dbc:postgresql://localhost:5432/productR
+    username: postgres
+    password: postgres
+
+  flyway:
+    enabled: true
+    url: jdbc:postgresql://localhost:5432/productR
+    user: postgres
+    password: postgres
+
+server:
+  port: 6060
