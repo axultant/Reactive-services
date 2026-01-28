@@ -1,5 +1,6 @@
 package kaspi.lab.delivery.service.impl;
 
+import kaspi.lab.delivery.client.ProductClient;
 import kaspi.lab.delivery.dto.request.DeliveryCreateRequest;
 import kaspi.lab.delivery.dto.response.DeliveryResponse;
 import kaspi.lab.delivery.entity.Delivery;
@@ -18,11 +19,20 @@ public class DeliveryService implements IDeliveryService {
 
     private final DeliveryRepository repository;
     private final DeliveryMapper mapper;
+    private final ProductClient productClient;
 
     @Override
     public Mono<DeliveryResponse> create(DeliveryCreateRequest request) {
-        Delivery delivery = Delivery.createNew(request.productId(), request.address());
-        return repository.save(delivery).map(mapper::toResponse);
+        return productClient.getProductById(request.productId())
+                .switchIfEmpty(Mono.error(new RuntimeException("Product not found")))
+                .flatMap(product -> {
+
+                    Delivery delivery = Delivery.createNew(
+                            request.productId(),
+                            request.address()
+                    );
+                    return repository.save(delivery).map(mapper::toResponse);
+                });
     }
 
     @Override
